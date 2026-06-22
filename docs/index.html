@@ -1,0 +1,2159 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="favicon.ico" type="image/x-icon" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <title>DrainCtl — Resilient RDS Farm Monitoring for MSPs &amp; RDSH Admins</title>
+        <meta
+            name="description"
+            content="Monitor RDS session hosts, drain changes, service recovery, performance, and durable crash evidence from one secure dashboard. DrainCtl keeps restart-safe host visibility and truthful RemoteFX telemetry."
+        />
+        <meta
+            name="keywords"
+            content="Remote Desktop Services monitoring, RDS drain mode, RDSH monitoring, managed service provider RDS, MSP monitoring tool, session host monitor, Windows Server RDS, terminal services monitoring, drain mode alerting, RDS fleet dashboard"
+        />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://lissconsulting.github.io/LISSTech.DrainCtl/" />
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="DrainCtl — Resilient RDS Farm Monitoring for MSPs &amp; RDSH Admins" />
+        <meta
+            property="og:description"
+            content="Secure RDS farm monitoring with service recovery, restart-safe offline and recovery visibility, protected local crash evidence, and truthful RemoteFX telemetry."
+        />
+        <meta property="og:url" content="https://lissconsulting.github.io/LISSTech.DrainCtl/" />
+        <meta
+            property="og:image"
+            content="https://lissconsulting.github.io/LISSTech.DrainCtl/dashboard-screenshot.png"
+        />
+        <meta property="og:site_name" content="LISS Technologies" />
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="DrainCtl — Resilient RDS Farm Monitoring for MSPs &amp; RDSH Admins" />
+        <meta
+            name="twitter:description"
+            content="Secure RDS farm monitoring with service recovery, restart-safe offline and recovery visibility, protected local crash evidence, and truthful RemoteFX telemetry."
+        />
+        <meta
+            name="twitter:image"
+            content="https://lissconsulting.github.io/LISSTech.DrainCtl/dashboard-screenshot.png"
+        />
+
+        <!-- Structured Data -->
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "DrainCtl",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Windows Server",
+            "description": "Resilient RDS farm monitoring for MSPs and RDSH admins. Detect drain changes, recover the service after failures, retain restart-safe host-offline and recovery history, and investigate protected local crash evidence from a secure dashboard.",
+            "downloadUrl": "https://github.com/LISSConsulting/LISSTech.DrainCtl/releases/latest",
+            "url": "https://lissconsulting.github.io/LISSTech.DrainCtl/",
+            "screenshot": "https://lissconsulting.github.io/LISSTech.DrainCtl/dashboard-screenshot.png",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "publisher": {
+                "@type": "Organization",
+                "name": "LISS Technologies",
+                "legalName": "LISS Consulting, Corp.",
+                "url": "https://lissconsulting.github.io/LISSTech.DrainCtl/"
+            }
+        }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Work+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #fdf8f6;
+                --fg: #2d1a1a;
+                --accent: #a3475b;
+                --green: #5d8a6e;
+                --amber: #b87843;
+                --red: #9e2a3b;
+                --border: #2d1a1a;
+                --shadow: #2d1a1a;
+                --card: #fffaf8;
+                --muted: #7a5a5a;
+                --subtle: #a68e8e;
+                --code-bg: #1a0e0e;
+                --code-fg: #e8d5d5;
+                --surface: #f5ebe8;
+                --r: 10px;
+                --bw: 2.5px;
+                --so: 4px;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #110a0a;
+                    --fg: #f5e8e8;
+                    --card: #1f1414;
+                    --border: #4a3535;
+                    --shadow: #000;
+                    --muted: #c4a8a8;
+                    --subtle: #6b5050;
+                    --surface: #1f1414;
+                    --code-bg: #0d0808;
+                }
+            }
+            *,
+            *::before,
+            *::after {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            html {
+                scroll-behavior: smooth;
+            }
+            body {
+                font-family: "Work Sans", sans-serif;
+                background: var(--bg);
+                color: var(--fg);
+                line-height: 1.65;
+                -webkit-font-smoothing: antialiased;
+            }
+            .wrap {
+                max-width: 1040px;
+                margin: 0 auto;
+                padding: 0 28px;
+            }
+
+            /* ── Navbar ───────────────────────────────────────────── */
+            .nav {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background: var(--card);
+                border-bottom: var(--bw) solid var(--border);
+                padding: 0;
+                height: 56px;
+            }
+            .nav .wrap {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 100%;
+            }
+            .nav-brand {
+                font-weight: 800;
+                font-size: 1.1rem;
+                text-decoration: none;
+                color: var(--fg);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                line-height: 56px;
+            }
+            .nav-brand .emoji {
+                font-size: 1.1em;
+                vertical-align: middle;
+            }
+            .nav-brand span {
+                opacity: 0.4;
+                font-weight: 400;
+            }
+            .nav-links {
+                display: flex;
+                align-items: center;
+                justify-content: space-evenly;
+                flex: 1;
+                list-style: none;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            .nav-links a {
+                text-decoration: none;
+                color: var(--muted);
+                font-weight: 600;
+                font-size: 0.9rem;
+                line-height: 56px;
+                transition: color 0.15s;
+            }
+            .nav-links a:hover {
+                color: var(--fg);
+            }
+            .nav-toggle {
+                display: none;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                background: none;
+                border: var(--bw) solid var(--border);
+                border-radius: 6px;
+                font-size: 1.2rem;
+                line-height: 1;
+                cursor: pointer;
+                color: var(--fg);
+                transition: background 0.12s;
+            }
+            .nav-toggle:hover {
+                background: var(--surface);
+            }
+            @media (max-width: 640px) {
+                .nav-links {
+                    display: none;
+                    flex-direction: column;
+                    position: absolute;
+                    top: 56px;
+                    left: 0;
+                    right: 0;
+                    background: var(--card);
+                    border-bottom: var(--bw) solid var(--border);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    padding: 8px 0;
+                    z-index: 99;
+                    gap: 0;
+                }
+                .nav-links.open {
+                    display: flex;
+                }
+                .nav-links a {
+                    line-height: 1;
+                    padding: 13px 24px;
+                }
+                .nav-toggle {
+                    display: flex;
+                }
+            }
+
+            /* ── Shared ───────────────────────────────────────────── */
+            .section {
+                padding: 80px 0;
+                scroll-margin-top: 56px;
+            }
+            .section-label {
+                font-size: 0.8rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                color: var(--accent);
+                margin-bottom: 12px;
+            }
+            .section-title {
+                font-size: 2.2rem;
+                font-family: "Fraunces", serif;
+                font-weight: 400;
+                letter-spacing: -0.025em;
+                line-height: 1.15;
+                margin-bottom: 16px;
+            }
+            .section-title--italic {
+                font-style: italic;
+            }
+            .section-desc {
+                font-size: 1.05rem;
+                color: var(--muted);
+                max-width: 560px;
+                margin-bottom: 40px;
+            }
+            .card {
+                background: var(--card);
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+                transition:
+                    transform 0.12s ease,
+                    box-shadow 0.12s ease;
+            }
+            .card:hover {
+                transform: translate(-2px, -2px);
+                box-shadow: calc(var(--so) + 2px) calc(var(--so) + 2px) 0 var(--shadow);
+            }
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 13px 26px;
+                font-family: "Work Sans", sans-serif;
+                font-size: 0.95rem;
+                font-weight: 700;
+                text-decoration: none;
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+                transition:
+                    transform 0.1s,
+                    box-shadow 0.1s;
+                cursor: pointer;
+            }
+            .btn:hover {
+                transform: translate(-2px, -2px);
+                box-shadow: calc(var(--so) + 2px) calc(var(--so) + 2px) 0 var(--shadow);
+            }
+            .btn:active {
+                transform: translate(2px, 2px);
+                box-shadow: 1px 1px 0 var(--shadow);
+            }
+            .btn-fill {
+                background: var(--accent);
+                color: #fff;
+            }
+            .btn-ghost {
+                background: var(--card);
+                color: var(--fg);
+            }
+            .ps-copy-btn {
+                padding: 10px 14px;
+                background: transparent;
+                color: var(--code-fg);
+                border: none;
+                border-left: var(--bw) solid var(--border);
+                cursor: pointer;
+                transition:
+                    color 0.15s,
+                    background 0.15s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .ps-copy-btn:hover {
+                background: rgba(163, 71, 91, 0.25);
+                color: #fff;
+            }
+            .ps-copy-btn.copied {
+                color: #4ade80;
+            }
+
+            /* ── Hero PS one-liner ───────────────────────────────── */
+            .hero-ps {
+                margin-top: 24px;
+                max-width: 640px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .ps-oneliner {
+                display: flex;
+                align-items: center;
+                gap: 0;
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+                overflow: hidden;
+                background: var(--code-bg);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.88rem;
+            }
+            .ps-oneliner code {
+                flex: 1;
+                padding: 12px 16px;
+                color: var(--code-fg);
+                white-space: nowrap;
+                overflow-x: auto;
+            }
+
+            /* ── Hero ─────────────────────────────────────────────── */
+            .hero {
+                padding: 80px 0 64px;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+            }
+            .hero::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(circle at 20% 50%, rgba(163, 71, 91, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(158, 42, 59, 0.06) 0%, transparent 50%);
+                pointer-events: none;
+            }
+            .hero-icon {
+                font-size: 56px;
+                display: block;
+                margin-bottom: 20px;
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%,
+                100% {
+                    transform: translateY(0);
+                }
+                50% {
+                    transform: translateY(-6px);
+                }
+            }
+            .hero h1 {
+                font-size: clamp(2.4rem, 5vw, 3.6rem);
+                font-family: "DM Serif Display", serif;
+                font-weight: 400;
+                letter-spacing: -0.03em;
+                line-height: 1.05;
+                margin-bottom: 16px;
+            }
+            .hero h1 em {
+                font-style: normal;
+                background: linear-gradient(135deg, #a3475b, #d4768a, #9e2a3b);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .hero-sub {
+                font-size: 1.15rem;
+                color: var(--muted);
+                max-width: 520px;
+                margin: 0 auto 36px;
+                line-height: 1.7;
+            }
+            .hero-buttons {
+                display: flex;
+                gap: 14px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            /* ── Stats bar ────────────────────────────────────────── */
+            .stats {
+                border-top: var(--bw) solid var(--border);
+                border-bottom: var(--bw) solid var(--border);
+                background: var(--surface);
+                padding: 28px 0;
+            }
+            .stats .wrap {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 48px;
+            }
+            .stat {
+                text-align: center;
+            }
+            .stat-value {
+                font-size: 1.6rem;
+                font-weight: 900;
+                height: 2rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: "JetBrains Mono", monospace;
+                letter-spacing: -0.02em;
+            }
+            .stat-label {
+                font-size: 0.8rem;
+                color: var(--muted);
+                font-weight: 600;
+            }
+
+            /* ── Features ─────────────────────────────────────────── */
+            .hero-features {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                margin-top: 40px;
+                margin-bottom: 32px;
+            }
+            .hero-feature {
+                display: flex;
+                align-items: center;
+                gap: 32px;
+                background: var(--card);
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                padding: 36px 40px;
+                border-left: 5px solid var(--accent);
+            }
+            .hero-feature:nth-child(even) {
+                flex-direction: row-reverse;
+                border-left: var(--bw) solid var(--border);
+                border-right: 5px solid var(--accent);
+            }
+            .hero-feature-icon {
+                font-size: 3rem;
+                flex-shrink: 0;
+                width: 64px;
+                text-align: center;
+            }
+            .hero-feature-body {
+                flex: 1;
+            }
+            .hero-feature-title {
+                font-family: "Work Sans", sans-serif;
+                font-size: 1.3rem;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+            .hero-feature-desc {
+                font-size: 0.95rem;
+                color: var(--muted);
+                line-height: 1.7;
+            }
+            .compact-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 18px;
+            }
+            .compact-card {
+                background: var(--card);
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                padding: 24px;
+            }
+            .compact-card-icon {
+                font-size: 1.6rem;
+                margin-bottom: 10px;
+            }
+            .compact-card-title {
+                font-family: "Work Sans", sans-serif;
+                font-size: 0.95rem;
+                font-weight: 700;
+                margin-bottom: 6px;
+            }
+            .compact-card-desc {
+                font-size: 0.82rem;
+                color: var(--muted);
+                line-height: 1.6;
+            }
+            .features-grid--2col {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+                margin-bottom: 0;
+            }
+            .feature {
+                padding: 24px 26px;
+            }
+            .feature .icon {
+                width: 38px;
+                height: 38px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.15rem;
+                background: var(--surface);
+                border: var(--bw) solid var(--border);
+                border-radius: 8px;
+                margin-bottom: 14px;
+            }
+            .feature h3 {
+                font-size: 0.95rem;
+                font-family: "Fraunces", serif;
+                font-weight: 800;
+                margin-bottom: 5px;
+            }
+            .feature p {
+                font-size: 0.85rem;
+                color: var(--muted);
+                line-height: 1.55;
+            }
+            .dashboard-ss {
+                margin-bottom: 28px;
+            }
+            .dashboard-ss img {
+                width: 100%;
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+            }
+            .section-cta {
+                margin-top: 18px;
+                display: flex;
+                gap: 14px;
+                flex-wrap: wrap;
+            }
+            @media (max-width: 900px) {
+                .features-grid--2col {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .compact-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (max-width: 768px) {
+                .hero-feature,
+                .hero-feature:nth-child(even) {
+                    flex-direction: column;
+                    text-align: center;
+                    border-left: var(--bw) solid var(--border);
+                    border-right: var(--bw) solid var(--border);
+                    border-top: 5px solid var(--accent);
+                }
+            }
+            @media (max-width: 600px) {
+                .features-grid--2col {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media (max-width: 480px) {
+                .compact-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            /* ── How it works ─────────────────────────────────────── */
+            .flow-steps {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 18px;
+                counter-reset: step;
+            }
+            .flow-step {
+                padding: 26px;
+                position: relative;
+                counter-increment: step;
+            }
+            .flow-step::before {
+                content: counter(step);
+                font-family: "JetBrains Mono", monospace;
+                font-size: 2.4rem;
+                font-weight: 700;
+                color: var(--accent);
+                opacity: 0.15;
+                position: absolute;
+                top: 18px;
+                right: 20px;
+            }
+            .flow-step h3 {
+                font-size: 0.95rem;
+                font-weight: 800;
+                margin-bottom: 6px;
+            }
+            .flow-step p {
+                font-size: 0.85rem;
+                color: var(--muted);
+                line-height: 1.55;
+            }
+            .flow-step .tag {
+                display: inline-block;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.7rem;
+                font-weight: 700;
+                padding: 2px 8px;
+                border: 1.5px solid var(--border);
+                border-radius: 4px;
+                margin-top: 10px;
+                color: var(--subtle);
+            }
+
+            /* ── Usage ────────────────────────────────────────────── */
+            .usage-tabs {
+                display: flex;
+                gap: 0;
+                border: var(--bw) solid var(--border);
+                border-bottom: none;
+                border-radius: var(--r) var(--r) 0 0;
+                overflow: hidden;
+            }
+            .usage-tab {
+                flex: 1;
+                padding: 12px 20px;
+                font-family: "Work Sans", sans-serif;
+                font-size: 0.85rem;
+                font-weight: 700;
+                background: var(--surface);
+                border: none;
+                cursor: pointer;
+                color: var(--muted);
+                border-right: var(--bw) solid var(--border);
+                transition:
+                    background 0.15s,
+                    color 0.15s;
+            }
+            .usage-tab:last-child {
+                border-right: none;
+            }
+            .usage-tab.active {
+                background: var(--code-bg);
+                color: #fff;
+            }
+            .usage-tab:hover:not(.active) {
+                background: var(--card);
+                color: var(--fg);
+            }
+            .usage-panel {
+                display: none;
+                background: var(--code-bg);
+                color: var(--code-fg);
+                border: var(--bw) solid var(--border);
+                border-top: none;
+                border-radius: 0 0 var(--r) var(--r);
+            }
+            .usage-panel.active {
+                display: block;
+            }
+            .usage-panel pre {
+                padding: 28px;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.82rem;
+                line-height: 1.8;
+                white-space: pre;
+                overflow-x: auto;
+                margin: 0;
+            }
+            .c {
+                color: #6b7280;
+            }
+            .g {
+                color: #4ade80;
+            }
+            .b {
+                color: #60a5fa;
+            }
+            .y {
+                color: #fbbf24;
+            }
+            .r {
+                color: #f87171;
+            }
+            .w {
+                color: #e2e8f0;
+            }
+            .d {
+                color: #94a3b8;
+            }
+
+            /* ── Comic panels (What's New) ───────────────────────── */
+            .comic {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 0;
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+                overflow: hidden;
+                background: var(--card);
+            }
+            .comic-panel {
+                padding: 24px;
+                border: var(--bw) solid var(--border);
+                margin: -1px;
+                position: relative;
+                background: var(--card);
+                transition: background 0.15s;
+            }
+            .comic-panel:hover {
+                background: var(--surface);
+            }
+            .comic-hero {
+                grid-column: 1 / 5;
+                background: linear-gradient(135deg, rgba(163, 71, 91, 0.08), rgba(93, 138, 110, 0.08));
+            }
+            .comic-tall {
+                grid-column: 5 / 7;
+            }
+            .comic-panel:nth-child(3) {
+                grid-column: 1 / 3;
+            }
+            .comic-panel:nth-child(4) {
+                grid-column: 3 / 5;
+            }
+            .comic-panel:nth-child(5) {
+                grid-column: 5 / 7;
+            }
+            .comic-wide {
+                grid-column: 1 / 7;
+            }
+
+            .comic-caption {
+                font-family: "Fraunces", serif;
+                font-style: italic;
+                font-size: 0.72rem;
+                color: var(--subtle);
+                margin-bottom: 10px;
+                padding: 3px 10px;
+                background: rgba(163, 71, 91, 0.07);
+                border-radius: 4px;
+                display: inline-block;
+            }
+            .comic-body h3 {
+                font-size: 1rem;
+                font-weight: 800;
+                margin-bottom: 5px;
+            }
+            .comic-body p {
+                font-size: 0.84rem;
+                color: var(--muted);
+                line-height: 1.5;
+            }
+            .comic-body code {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.78rem;
+            }
+            .comic-icon {
+                font-size: 1.8rem;
+                margin-bottom: 8px;
+            }
+            .comic-icon--lg {
+                font-size: 2.5rem;
+            }
+            .comic-body--row {
+                display: flex;
+                align-items: center;
+                gap: 24px;
+                flex-wrap: wrap;
+            }
+            .comic-text {
+                flex: 1;
+                min-width: 200px;
+            }
+            .comic-code {
+                display: inline-block;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.75rem;
+                background: var(--code-bg);
+                color: var(--code-fg);
+                padding: 4px 10px;
+                border-radius: 4px;
+                margin-top: 8px;
+                border: 1px solid var(--border);
+            }
+            .comic-burst {
+                position: absolute;
+                top: 12px;
+                right: 16px;
+                font-family: "Work Sans", sans-serif;
+                font-weight: 900;
+                font-size: 0.7rem;
+                letter-spacing: 0.1em;
+                color: #fff;
+                background: var(--accent);
+                padding: 4px 12px;
+                border-radius: 4px;
+                border: var(--bw) solid var(--border);
+                box-shadow: 2px 2px 0 var(--shadow);
+                transform: rotate(3deg);
+            }
+            @media (max-width: 768px) {
+                .comic {
+                    grid-template-columns: 1fr;
+                }
+                .comic-hero,
+                .comic-tall,
+                .comic-wide,
+                .comic-panel:nth-child(3),
+                .comic-panel:nth-child(4),
+                .comic-panel:nth-child(5) {
+                    grid-column: 1 / -1;
+                }
+            }
+
+            /* ── Install ──────────────────────────────────────────── */
+            .wrap--wide {
+                max-width: 1200px;
+            }
+            .install-cards {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 22px;
+                align-items: stretch;
+            }
+            .release-lede {
+                max-width: 720px;
+                margin: -8px 0 32px;
+                color: var(--muted);
+                font-size: 1.02rem;
+                line-height: 1.75;
+            }
+            .release-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px;
+            }
+            .release-card {
+                position: relative;
+                min-height: 190px;
+                padding: 28px;
+                overflow: hidden;
+            }
+            .release-card::after {
+                content: attr(data-number);
+                position: absolute;
+                right: 18px;
+                bottom: -16px;
+                color: color-mix(in srgb, var(--accent) 12%, transparent);
+                font-family: 'Work Sans', sans-serif;
+                font-size: 6rem;
+                font-weight: 900;
+                line-height: 1;
+                pointer-events: none;
+            }
+            .release-card h3 {
+                position: relative;
+                z-index: 1;
+                max-width: 85%;
+                margin: 0 0 10px;
+                font-family: 'Work Sans', sans-serif;
+                font-size: 1.2rem;
+            }
+            .release-card p {
+                position: relative;
+                z-index: 1;
+                max-width: 88%;
+                margin: 0;
+                color: var(--muted);
+                font-size: 0.9rem;
+                line-height: 1.65;
+            }
+            .release-tag {
+                display: inline-block;
+                margin-bottom: 14px;
+                padding: 4px 10px;
+                border: 1px solid var(--accent);
+                border-radius: 999px;
+                color: var(--accent);
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+            .release-footer {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 14px;
+                margin-top: 28px;
+            }
+            .release-note {
+                color: var(--muted);
+                font-size: 0.82rem;
+            }
+            @media (max-width: 700px) {
+                .release-grid {
+                    grid-template-columns: 1fr;
+                }
+                .release-card {
+                    min-height: 0;
+                }
+            }
+            .install-cta {
+                margin-top: auto;
+                padding-top: 18px;
+            }
+            .btn--block {
+                display: flex;
+                justify-content: center;
+                font-size: 0.85rem;
+                width: 100%;
+            }
+            .btn-psgallery {
+                background: #2e71b8;
+                color: #fff;
+            }
+            .install-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 18px;
+            }
+            @media (max-width: 640px) {
+                .install-grid,
+                .install-cards {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .install-card {
+                position: relative;
+                min-width: 0;
+                padding: 28px;
+                display: flex;
+                flex-direction: column;
+                min-height: 100%;
+                background: linear-gradient(180deg, var(--card), var(--bg));
+            }
+            .install-card--featured {
+                background: linear-gradient(180deg, rgba(163, 71, 91, 0.08), transparent 42%), var(--card);
+            }
+            .install-kicker {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 14px;
+                font-size: 0.7rem;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--accent);
+            }
+            .install-badge {
+                padding: 3px 9px;
+                border: 1px solid var(--border);
+                border-radius: 999px;
+                background: var(--accent);
+                color: #fff;
+                font-size: 0.62rem;
+                letter-spacing: 0.08em;
+            }
+            .install-card h3 {
+                font-family: "Fraunces", serif;
+                font-size: 1.45rem;
+                line-height: 1.15;
+                font-weight: 400;
+                margin-bottom: 12px;
+            }
+            .install-card .mono {
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.78rem;
+                background: var(--surface);
+                padding: 12px 16px;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+                margin: 14px 0;
+                display: block;
+                white-space: nowrap;
+                overflow-x: auto;
+            }
+            .install-card p {
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+            .install-card ul {
+                font-size: 0.84rem;
+                color: var(--muted);
+                padding-left: 18px;
+                margin-top: 14px;
+            }
+            .install-card li {
+                margin-bottom: 6px;
+            }
+            @media (min-width: 901px) {
+                .install-card--featured {
+                    transform: translateY(-6px);
+                }
+            }
+            @media (max-width: 900px) {
+                .install-cards {
+                    grid-template-columns: 1fr;
+                }
+                .install-card {
+                    padding: 24px;
+                }
+            }
+
+            /* ── Sections ─────────────────────────────────────────── */
+            .section--bordered {
+                border-top: var(--bw) solid var(--border);
+                border-bottom: var(--bw) solid var(--border);
+            }
+            .section--shaded {
+                background: var(--surface);
+                border-top: var(--bw) solid var(--border);
+                border-bottom: var(--bw) solid var(--border);
+            }
+
+            /* ── Footer ───────────────────────────────────────────── */
+            .footer {
+                background: var(--surface);
+                border-top: var(--bw) solid var(--border);
+                padding: 40px 0;
+                text-align: center;
+            }
+            .footer p {
+                font-size: 0.85rem;
+                color: var(--subtle);
+            }
+            .footer a {
+                color: var(--accent);
+                text-decoration: none;
+                font-weight: 600;
+            }
+            .footer a:hover {
+                text-decoration: underline;
+            }
+            .footer-links {
+                display: flex;
+                gap: 24px;
+                justify-content: center;
+                margin-bottom: 16px;
+            }
+
+            /* ── Why DrainCtl ─────────────────────────────────────── */
+            .why-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+            .why-card { padding: 28px; }
+            .why-problem {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--red);
+                margin-bottom: 10px;
+            }
+            .why-card h3 {
+                font-size: 1rem;
+                font-weight: 700;
+                margin-bottom: 10px;
+                font-family: "Work Sans", sans-serif;
+            }
+            .why-card p {
+                font-size: 0.88rem;
+                color: var(--muted);
+                line-height: 1.6;
+                margin-bottom: 16px;
+            }
+            .why-solution {
+                font-size: 0.82rem;
+                font-weight: 600;
+                color: var(--green);
+                padding: 9px 12px;
+                background: rgba(93, 138, 110, 0.1);
+                border-radius: 6px;
+                border-left: 3px solid var(--green);
+                line-height: 1.5;
+            }
+            .why-icon {
+                color: var(--accent);
+                margin-bottom: 18px;
+                display: block;
+            }
+            .why-icon svg { display: block; }
+            .why-problem svg { flex-shrink: 0; }
+            @media (max-width: 768px) {
+                .why-grid { grid-template-columns: 1fr; }
+            }
+
+            /* ── Quick Start ──────────────────────────────────────── */
+            .quickstart-steps {
+                border: var(--bw) solid var(--border);
+                border-radius: var(--r);
+                box-shadow: var(--so) var(--so) 0 var(--shadow);
+                overflow: hidden;
+            }
+            .qs-step {
+                display: grid;
+                grid-template-columns: 72px 1fr;
+                background: var(--card);
+                border-bottom: var(--bw) solid var(--border);
+                min-width: 0;
+            }
+            .qs-step:last-child { border-bottom: none; }
+            .qs-num {
+                grid-column: 1;
+                grid-row: 1 / 3;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 1.4rem;
+                font-weight: 700;
+                color: rgba(163, 71, 91, 0.3);
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                padding: 24px 12px;
+                border-right: var(--bw) solid var(--border);
+            }
+            .qs-info {
+                grid-column: 2;
+                grid-row: 1;
+                padding: 22px 28px 18px;
+            }
+            .qs-info h3 { font-size: 1rem; font-weight: 800; margin-bottom: 5px; }
+            .qs-info p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
+            .qs-code {
+                grid-column: 2;
+                grid-row: 2;
+                font-family: "JetBrains Mono", monospace;
+                font-size: 0.8rem;
+                background: var(--code-bg);
+                color: var(--code-fg);
+                padding: 13px 28px;
+                white-space: pre;
+                overflow-x: auto;
+                border-top: var(--bw) solid var(--border);
+            }
+            .qs-done { background: var(--accent) !important; }
+            .qs-done .qs-num { color: rgba(255, 255, 255, 0.25); }
+            .qs-done .qs-info h3 { color: #fff; }
+            .qs-done .qs-info p { color: rgba(255,255,255,0.82); }
+            @media (max-width: 600px) {
+                .qs-num { font-size: 1.1rem; padding: 20px 10px; }
+                .qs-info { padding: 18px 20px 14px; }
+                .qs-code { padding: 11px 20px; }
+            }
+
+            /* ── Dashboard Gallery ────────────────────────────────── */
+            .dash-gallery { margin-bottom: 28px; }
+            .dash-gallery-tabs {
+                display: flex;
+                border: var(--bw) solid var(--border);
+                border-bottom: none;
+                border-radius: var(--r) var(--r) 0 0;
+                overflow: hidden;
+            }
+            .dash-tab {
+                flex: 1;
+                padding: 10px 16px;
+                font-family: "Work Sans", sans-serif;
+                font-size: 0.78rem;
+                font-weight: 700;
+                background: var(--surface);
+                border: none;
+                cursor: pointer;
+                color: var(--muted);
+                border-right: var(--bw) solid var(--border);
+                transition: background 0.15s, color 0.15s;
+                white-space: nowrap;
+            }
+            .dash-tab:last-child { border-right: var(--bw) solid var(--border); }
+            .dash-tab.active { background: var(--card); color: var(--fg); box-shadow: inset 0 -2px 0 var(--accent); }
+            .dash-tab:hover:not(.active) { background: var(--card); color: var(--fg); }
+            .dash-panel {
+                display: none;
+                border: var(--bw) solid var(--border);
+                border-radius: 0 0 var(--r) var(--r);
+                overflow: hidden;
+            }
+            .dash-panel.active { display: block; }
+            .dash-panel img { width: 100%; }
+            .dash-panel img.dash-img--dark { display: none; }
+            @media (prefers-color-scheme: dark) {
+                .dash-panel img.dash-img--light { display: none; }
+                .dash-panel img.dash-img--dark { display: block; }
+            }
+            .dash-placeholder { padding: 56px 32px; background: var(--surface); text-align: center; }
+            .dash-placeholder-icon { font-size: 2.8rem; margin-bottom: 14px; }
+            .dash-placeholder h4 {
+                font-family: "Fraunces", serif;
+                font-size: 1.15rem;
+                font-weight: 400;
+                font-style: italic;
+                margin-bottom: 8px;
+            }
+            .dash-placeholder p { font-size: 0.88rem; color: var(--muted); max-width: 440px; margin: 0 auto; line-height: 1.6; }
+            @media (max-width: 640px) { .dash-tab { padding: 9px 11px; font-size: 0.72rem; } }
+
+            /* ── LISS Technologies section ────────────────────────── */
+            .liss-section {
+                padding: 80px 0;
+                background: var(--fg);
+                color: var(--bg);
+                border-top: var(--bw) solid var(--border);
+            }
+            .liss-section .section-label { color: var(--accent); }
+            .liss-inner {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 64px;
+                align-items: start;
+            }
+            .liss-tagline {
+                font-family: "Fraunces", serif;
+                font-size: 2rem;
+                font-weight: 400;
+                font-style: italic;
+                line-height: 1.2;
+                margin-bottom: 20px;
+                color: var(--bg);
+            }
+            .liss-body { font-size: 0.98rem; line-height: 1.75; color: rgba(253, 248, 246, 0.72); }
+            .liss-body p + p { margin-top: 14px; }
+            .liss-cta { margin-top: 28px; }
+            .btn-liss {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+                box-shadow: var(--so) var(--so) 0 rgba(255, 255, 255, 0.15);
+            }
+            .btn-liss:hover { box-shadow: calc(var(--so) + 2px) calc(var(--so) + 2px) 0 rgba(255, 255, 255, 0.15); }
+            .liss-facts { display: flex; flex-direction: column; gap: 18px; }
+            .liss-fact {
+                padding: 20px 24px;
+                border: var(--bw) solid rgba(253, 248, 246, 0.15);
+                border-radius: var(--r);
+                background: rgba(253, 248, 246, 0.05);
+                box-shadow: var(--so) var(--so) 0 rgba(0, 0, 0, 0.3);
+            }
+            .liss-fact-label {
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                color: var(--accent);
+                margin-bottom: 6px;
+            }
+            .liss-fact p { font-size: 0.88rem; color: rgba(253, 248, 246, 0.65); line-height: 1.6; }
+            @media (prefers-color-scheme: dark) {
+                .liss-section {
+                    background: var(--bg);
+                    color: var(--fg);
+                    border-top: var(--bw) solid var(--border);
+                }
+                .liss-tagline { color: var(--fg); }
+                .liss-body { color: var(--muted); }
+                .liss-fact {
+                    border-color: var(--border);
+                    background: var(--surface);
+                    box-shadow: var(--so) var(--so) 0 var(--shadow);
+                }
+                .liss-fact p { color: var(--muted); }
+                .btn-liss {
+                    box-shadow: var(--so) var(--so) 0 var(--shadow);
+                }
+                .btn-liss:hover {
+                    box-shadow: calc(var(--so) + 2px) calc(var(--so) + 2px) 0 var(--shadow);
+                }
+            }
+            @media (max-width: 768px) {
+                .liss-inner { grid-template-columns: 1fr; gap: 40px; }
+                .liss-tagline { font-size: 1.6rem; }
+            }
+        </style>
+    <script src="https://unpkg.com/lucide@1.28.0/dist/umd/lucide.min.js"></script>
+    </head>
+    <body>
+        <nav class="nav">
+            <div class="wrap">
+                <a href="#" class="nav-brand"
+                    ><img
+                        src="logo.png"
+                        alt="DrainCtl logo"
+                        width="24"
+                        height="24"
+                        style="vertical-align: middle; margin-right: 6px"
+                    />
+                    DrainCtl <span>by LISS Technologies</span></a
+                >
+                <button
+                    class="nav-toggle"
+                    id="nav-toggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    aria-controls="nav-links"
+                >
+                    ≡
+                </button>
+                <ul class="nav-links" id="nav-links" role="list">
+                    <li><a href="#why">Why</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#quickstart">Quick Start</a></li>
+                    <li><a href="#releases">Releases</a></li>
+                    <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#usage">Usage</a></li>
+                    <li><a href="#install">Install</a></li>
+                    <li><a href="guide.html">Guide</a></li>
+                    <li><a href="https://github.com/LISSConsulting/LISSTech.DrainCtl">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="wrap">
+                <img src="logo.png" alt="DrainCtl" width="72" height="72" style="display: block; margin: 0 auto 12px" />
+                <h1>Someone disabled new connections<br />at 2 AM. <em>You'll know who.</em></h1>
+                <p class="hero-sub">
+                    DrainCtl watches the RDS signals that matter: drain changes, sessions, performance, service health, and
+                    unusual event volume. Investigate from one secure dashboard, act on durable history, and keep the whole farm in view.
+                </p>
+                <div class="hero-buttons">
+                    <a
+                        href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases/latest"
+                        class="btn btn-fill"
+                        >Download stable release &rarr;</a
+                    >
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl" class="btn btn-ghost">View Source</a>
+                </div>
+                <div class="hero-ps">
+                    <div class="ps-oneliner">
+                        <code id="ps-install"
+                            >irm https://lissconsulting.github.io/LISSTech.DrainCtl/install.ps1 | iex</code
+                        >
+                        <button onclick="copyPS()" class="ps-copy-btn" id="ps-copy-btn" title="Copy to clipboard">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="vertical-align: middle">
+                                <rect
+                                    x="5"
+                                    y="5"
+                                    width="9"
+                                    height="9"
+                                    rx="1.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    fill="none"
+                                />
+                                <path
+                                    d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    fill="none"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats">
+            <div class="wrap">
+                <div class="stat">
+                    <div class="stat-value">&lt;1s</div>
+                    <div class="stat-label">Detection time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">365d</div>
+                    <div class="stat-label">Default audit retention</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Trigger types</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Webhook + ntfy + Email</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value"><i data-lucide="shield-check" width="28" height="28" style="color:var(--accent)"></i></div>
+                    <div class="stat-label">Kerberos auth</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value"><i data-lucide="circle-check-big" width="28" height="28" style="color:var(--green)"></i></div>
+                    <div class="stat-label">Running in production</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why DrainCtl -->
+        <section class="section section--bordered" id="why">
+            <div class="wrap">
+                <div class="section-label">Why DrainCtl</div>
+                <h2 class="section-title">PowerShell scripts don't call you at 2&nbsp;AM.</h2>
+                <div class="section-desc">
+                    Every RDSH admin has been there: something's wrong, users are calling, and you're
+                    RDP-ing into servers one at a time to find out who put what into drain mode and when.
+                </div>
+                <div class="why-grid">
+                    <div class="why-card card">
+                        <i class="why-icon" data-lucide="terminal" width="32" height="32"></i>
+                        <div class="why-problem"><i data-lucide="ban" width="12" height="12"></i> The old way</div>
+                        <h3>PowerShell scripts</h3>
+                        <p>You've got a script. It polls every 5 minutes. Maybe it emails you. But it doesn't know <em>who</em> changed it, it can't attribute events to a user account, and the last thing you need is another fragile cron job to maintain.</p>
+                        <div class="why-solution">DrainCtl uses kernel-level registry notifications &mdash; zero polling delay, built-in attribution via Windows Security Events.</div>
+                    </div>
+                    <div class="why-card card">
+                        <i class="why-icon" data-lucide="monitor-x" width="32" height="32"></i>
+                        <div class="why-problem"><i data-lucide="ban" width="12" height="12"></i> The old way</div>
+                        <h3>Manual checking</h3>
+                        <p>Log into each server. Run <code>chglogon /query</code>. Check 8 hosts. Repeat. You're always the last to know &mdash; and there's no record of how long the server was drained or who was responsible.</p>
+                        <div class="why-solution">One dashboard for your entire farm. Instant detection. SQLite-backed audit trail with timestamps, durations, and who did it.</div>
+                    </div>
+                    <div class="why-card card">
+                        <i class="why-icon" data-lucide="gauge" width="32" height="32"></i>
+                        <div class="why-problem"><i data-lucide="ban" width="12" height="12"></i> The old way</div>
+                        <h3>Generic monitoring</h3>
+                        <p>PRTG, Zabbix, and your RMM don't understand RDSH drain semantics. They'll alert on everything or nothing, and you'll spend more time tuning thresholds than managing your farm.</p>
+                        <div class="why-solution">DrainCtl speaks RDSH natively &mdash; it knows a 5-minute maintenance drain from a forgotten overnight drain, and tells you exactly who to call.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section" id="features">
+            <div class="wrap">
+                <div class="section-label">Capabilities</div>
+                <h2 class="section-title">Complete visibility. Deliberate control.</h2>
+                <div class="section-desc">
+                    Detect drain changes, follow sessions and performance, and investigate event anomalies across the farm.
+                    The dashboard turns retained telemetry and live status into operator-ready decisions.
+                </div>
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <div class="hero-feature-icon">&#9889;</div>
+                        <div class="hero-feature-body">
+                            <div class="hero-feature-title">Instant Detection</div>
+                            <div class="hero-feature-desc">
+                                The moment someone runs <code>chglogon /drain</code>, the service knows. No polling
+                                delay &mdash; Windows notifies DrainCtl directly through the kernel.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div class="hero-feature-icon">&#128100;</div>
+                        <div class="hero-feature-body">
+                            <div class="hero-feature-title">Who Changed It</div>
+                            <div class="hero-feature-desc">
+                                DrainCtl tells you the exact user account that enabled drain mode. Not just that it
+                                changed &mdash; who did it, and when.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div class="hero-feature-icon">&#128200;</div>
+                        <div class="hero-feature-body">
+                            <div class="hero-feature-title">Performance That Reads Clearly</div>
+                            <div class="hero-feature-desc">
+                                CPU, memory, disk I/O, input delay, and optional RemoteFX come from Windows PDH. P50 and P95
+                                use valid samples; zero FPS or quality means inactive, while missing values remain gaps.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div class="hero-feature-icon">&#127760;</div>
+                        <div class="hero-feature-body">
+                            <div class="hero-feature-title">Farm Dashboard</div>
+                            <div class="hero-feature-desc">
+                                Live status, session capacity, durable charts, events, and server controls for the whole
+                                RDSH farm — secured with Kerberos SSO or credential login.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compact-grid">
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128202;</div>
+                        <div class="compact-card-title">Session Tracking</div>
+                        <div class="compact-card-desc">
+                            Active and disconnected sessions on every server. Capacity threshold alerts before your farm
+                            runs out of slots.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128276;</div>
+                        <div class="compact-card-title">Smart Alerts</div>
+                        <div class="compact-card-desc">
+                            13 trigger types across drain mode, sessions, CPU, memory, input delay, and event spikes.
+                            Webhook, ntfy, and email (SMTP) with per-target intervals.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#127919;</div>
+                        <div class="compact-card-title">EventSpike Anomaly Detection</div>
+                        <div class="compact-card-desc">
+                            Steady, Chill, and Vigilant presets enable a detector that learns each channel for seven durable
+                            days while still detecting. Steady begins at 10 / 1e-4 with a 60-minute cooldown; use
+                            <code>Channel=Minutes</code> when one channel needs a precise override. Retrying or failed channels never mature its baseline.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128203;</div>
+                        <div class="compact-card-title">SQLite Audit Trail</div>
+                        <div class="compact-card-desc">
+                            Every state change logged with timestamps, durations, and attribution. CLI, PowerShell, or
+                            dashboard.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128190;</div>
+                        <div class="compact-card-title">Tiered SQLite Telemetry</div>
+                        <div class="compact-card-desc">
+                            Raw samples roll up to 5-minute and hourly tiers with per-tier retention. Per-host and
+                            fleet-wide queries &mdash; same store powers every chart.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128200;</div>
+                        <div class="compact-card-title">Fleet &amp; Host Charts</div>
+                        <div class="compact-card-desc">
+                            P50 and P95 use valid samples: lower-is-better zero values are retained, while zero FPS or
+                            quality is inactive and unavailable metrics chart as gaps.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#9881;&#65039;</div>
+                        <div class="compact-card-title">Dashboard-Authoritative Config</div>
+                        <div class="compact-card-desc">
+                            Configure Alerts &amp; Performance, Event Spikes, Notifications, Servers, and System once.
+                            Operator-safe EventSpike settings propagate to connected agents; each agent keeps its baseline path local.
+                        </div>
+                    </div>
+                    <div class="compact-card">
+                        <div class="compact-card-icon">&#128737;&#65039;</div>
+                        <div class="compact-card-title">Resilient by Design</div>
+                        <div class="compact-card-desc">
+                            Windows restarts the service after its first or second failure. Protected local diagnostics retain
+                            service state, failure actions, WER settings, crash events, and dump inventory for troubleshooting.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section class="section section--shaded" id="quickstart">
+            <div class="wrap">
+                <div class="section-label">Quick Start</div>
+                <h2 class="section-title">Choose a dashboard host. Bring the farm online.</h2>
+                <div class="section-desc">Install the dashboard in dashboard-only mode, then let session hosts discover it through DNS SRV — no per-machine dashboard URL.</div>
+                <div class="quickstart-steps">
+                    <div class="qs-step">
+                        <div class="qs-num">01</div>
+                        <div class="qs-info">
+                            <h3>Install the dashboard</h3>
+                            <p>Use the MSI wizard or your deployment system. Dashboard-only mode runs the listener, authentication, SQLite, and retention without local drain monitoring, performance or EventSpike collection, registration/reporting, notifications, or updater activity.</p>
+                        </div>
+                        <code class="qs-code">INSTALL_MODE=dashboard DASHBOARD_ONLY=1</code>
+                    </div>
+                    <div class="qs-step">
+                        <div class="qs-num">02</div>
+                        <div class="qs-info">
+                            <h3>Add one DNS SRV record</h3>
+                            <p>Point internal DNS at the dashboard host. Session-host agents discover it themselves and connect securely.</p>
+                        </div>
+                        <code class="qs-code">_drainctl._tcp.contoso.com  →  your-dashboard-host:49470</code>
+                    </div>
+                    <div class="qs-step qs-done" style="grid-template-rows: auto;">
+                        <div class="qs-num" style="grid-row: 1;">03</div>
+                        <div class="qs-info">
+                            <h3>Operate from one place.</h3>
+                            <p>Connected hosts register and report. Set fleet-safe alerts, performance thresholds, notification targets, and EventSpike controls in the dashboard; agents receive the authoritative configuration on their normal fetch cadence.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-cta">
+                    <a href="guide.html" class="btn btn-fill">Full Setup Guide</a>
+                    <a href="#install" class="btn btn-ghost">Installation Options</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- What's New -->
+        <section class="section section--bordered" id="new">
+            <div class="wrap">
+                <div class="section-label">Highlights</div>
+                <h2 class="section-title serif section-title--italic">Built for production RDSH farms.</h2>
+                <div class="comic">
+                    <!-- Row 1: big hero + tall side panel -->
+                    <div class="comic-panel comic-hero">
+                        <div class="comic-caption">Meanwhile, in the server room&hellip;</div>
+                        <div class="comic-body">
+                            <div class="comic-icon">&#128269;</div>
+                            <h3>Zero-Touch Discovery</h3>
+                            <p>
+                                One DNS SRV record. Every agent finds the dashboard <em>on its own</em>. No scripts, no
+                                per-machine config, no manual URLs.
+                            </p>
+                            <code class="comic-code">_drainctl._tcp.contoso.com</code>
+                        </div>
+                    </div>
+                    <div class="comic-panel comic-tall">
+                        <div class="comic-caption">The lock clicks shut&hellip;</div>
+                        <div class="comic-body">
+                            <div class="comic-icon">&#128274;</div>
+                            <h3>HTTPS<br />Everywhere</h3>
+                            <p>
+                                Auto TLS on first start. Self-signed cert, or bring your own. Certificate pinning. HSTS.
+                                Private key locked to SYSTEM.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Row 2: three equal panels -->
+                    <div class="comic-panel">
+                        <div class="comic-caption">At the notification desk&hellip;</div>
+                        <div class="comic-body">
+                            <div class="comic-icon">&#128231;</div>
+                            <h3>Email + Webhook + ntfy</h3>
+                            <p>
+                                SMTP email with HTML templates and natural-language subjects. Webhook and ntfy.sh too.
+                                Manage all targets from the dashboard with per-target triggers.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="comic-panel">
+                        <div class="comic-caption">The counters are watching&hellip;</div>
+                        <div class="comic-body">
+                            <div class="comic-icon">&#128200;</div>
+                            <h3>Performance Monitoring</h3>
+                            <p>
+                                CPU, memory, input delay, disk I/O, and optional RemoteFX &mdash; collected via PDH on the
+                                configured sample interval. Threshold alerts fire before users complain.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="comic-panel">
+                        <div class="comic-caption">The cmdlets assemble&hellip;</div>
+                        <div class="comic-body">
+                            <div class="comic-icon">&#9889;</div>
+                            <h3>12 Cmdlets</h3>
+                            <p>
+                                <code>Add-</code>, <code>Get-</code>, <code>Remove-RDSHDrainNotificationTarget</code>.
+                                Full multi-target control from PowerShell.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Row 3: wide cinematic panel -->
+                    <div class="comic-panel comic-wide">
+                        <div class="comic-caption">The installer arrives&hellip;</div>
+                        <div class="comic-body comic-body--row">
+                            <div class="comic-icon comic-icon--lg">&#128230;</div>
+                            <div class="comic-text">
+                                <h3>MSI with Superpowers</h3>
+                                <p>
+                                    Interactive wizard <em>or</em> silent deploy. <code>INSTALL_MODE=dashboard</code>,
+                                    <code>DASHBOARD_URL=...</code>, <code>ENABLE_PERF=1</code> &mdash; configure machine-owned settings from the command line.
+                                    In-place upgrades preserve settings and operational history without reopening configuration dialogs.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Release Notes -->
+        <section class="section section--shaded" id="releases">
+            <div class="wrap">
+                <div class="section-label">Latest Stable Release</div>
+                <h2 class="section-title serif section-title--italic">The latest stable release keeps your farm recoverable.</h2>
+                <p class="release-lede">
+                    Get self-healing service recovery, restart-safe host visibility, protected local crash evidence, and
+                    telemetry that preserves uncertainty&mdash;without sacrificing the in-place upgrade path.
+                </p>
+                <div class="release-grid">
+                    <article class="card release-card" data-number="01">
+                        <span class="release-tag">Self-healing service</span>
+                        <h3>Recover from the failures Windows can recover.</h3>
+                        <p>
+                            The Service Control Manager restarts DrainCtl five seconds after its first and second failures,
+                            then stops retrying. The failure count resets after one day so repeated faults remain visible.
+                        </p>
+                    </article>
+                    <article class="card release-card" data-number="02">
+                        <span class="release-tag">Restart-safe host visibility</span>
+                        <h3>Know when a host goes offline&mdash;and when it returns.</h3>
+                        <p>
+                            SQLite-backed report epochs survive restarts. The dashboard emits one additive offline event after
+                            three missed heartbeats and one recovery event when reporting resumes, while keeping server-update compatibility.
+                        </p>
+                    </article>
+                    <article class="card release-card" data-number="03">
+                        <span class="release-tag">Protected crash evidence</span>
+                        <h3>Keep local evidence without copying sensitive dumps.</h3>
+                        <p>
+                            WER retains up to three DrainCtl mini dumps in a permanent SYSTEM/Administrators-only ProgramData
+                            folder. Hourly diagnostics record protected metadata; <code>DRAINCTL_INCLUDE_CRASH_DUMPS=1</code>
+                            hashes and gzips only the newest protected dump and never auto-uploads it.
+                        </p>
+                    </article>
+                    <article class="card release-card" data-number="04">
+                        <span class="release-tag">Safe upgrades</span>
+                        <h3>Keep the operational history you built.</h3>
+                        <p>
+                            In-place upgrades preserve configuration, telemetry, host-freshness state, removed-server
+                            tombstones, the Force Update outbox, and EventSpike baselines and warm-up state.
+                        </p>
+                    </article>
+                </div>
+                <div class="release-footer">
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases/latest" class="btn btn-fill">Download latest stable release &rarr;</a>
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases" class="btn btn-ghost">See all releases</a>
+                    <span class="release-note">Stable channel &middot; signed MSI &middot; durable in-place upgrade</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section class="section" id="dashboard">
+            <div class="wrap">
+                <div class="section-label">Farm Monitoring</div>
+                <h2 class="section-title">One dashboard for your entire RDSH farm.</h2>
+                <div class="section-desc">
+                    Watch health and retained history, investigate events, and make fleet changes without losing context.
+                    Dashboard-only mode is purpose-built for the dashboard host; connected session-host agents do the local monitoring and reporting.
+                </div>
+
+                <div class="dash-gallery">
+                    <div class="dash-gallery-tabs">
+                        <button class="dash-tab active" onclick="showDashTab(0)">Overview</button>
+                        <button class="dash-tab" onclick="showDashTab(1)">Servers</button>
+                        <button class="dash-tab" onclick="showDashTab(2)">Events</button>
+                        <button class="dash-tab" onclick="showDashTab(3)">Config</button>
+                    </div>
+                    <div class="dash-panel active" id="dash0">
+                        <img class="dash-img--light" src="dashboard-screenshot.png" alt="DrainCtl Dashboard — Overview" />
+                        <img class="dash-img--dark" src="dashboard-screenshot-dark.png" alt="DrainCtl Dashboard — Overview (dark)" />
+                    </div>
+                    <div class="dash-panel" id="dash1">
+                        <img class="dash-img--light" src="dashboard-screenshot-servers.png" alt="DrainCtl Dashboard — Servers" />
+                        <img class="dash-img--dark" src="dashboard-screenshot-servers-dark.png" alt="DrainCtl Dashboard — Servers (dark)" />
+                    </div>
+                    <div class="dash-panel" id="dash2">
+                        <img class="dash-img--light" src="dashboard-screenshot-events.png" alt="DrainCtl Dashboard — Events" />
+                        <img class="dash-img--dark" src="dashboard-screenshot-events-dark.png" alt="DrainCtl Dashboard — Events (dark)" />
+                    </div>
+                    <div class="dash-panel" id="dash3">
+                        <img class="dash-img--light" src="dashboard-screenshot-config.png" alt="DrainCtl Dashboard — Config" />
+                        <img class="dash-img--dark" src="dashboard-screenshot-config-dark.png" alt="DrainCtl Dashboard — Config (dark)" />
+                    </div>
+                </div>
+                <p class="section-desc">Overview turns live signals and durable SQLite history into fleet trends. Servers gives operators persistent multi-select, per-server Mute/Notify, Force Update, durable removal, and restoration from Config → Servers. Events keeps investigation close to the telemetry. Config organizes fleet settings into Alerts &amp; Performance, Event Spikes, Notifications, Servers, and System.</p>
+
+                <div class="features-grid features-grid--2col">
+                    <div class="feature card">
+                        <div class="icon">&#128268;</div>
+                        <h3>Dashboard-only when the host should stay focused</h3>
+                        <p>
+                            Run the dashboard listener, authentication, SQLite, and retention without enabling local drain
+                            monitoring, performance/EventSpike collection, registration/reporting, notifications, or the updater.
+                        </p>
+                    </div>
+                    <div class="feature card">
+                        <div class="icon">&#128274;</div>
+                        <h3>Secure by Default</h3>
+                        <p>Auto TLS, Kerberos SSO or credential login, certificate pinning, HSTS. Session-based auth with 8-hour timeout.</p>
+                    </div>
+                    <div class="feature card">
+                        <div class="icon">&#128200;</div>
+                        <h3>Live Monitoring, Durable History</h3>
+                        <p>
+                            Server-Sent Events deliver live changes, including one offline and recovery signal per outage.
+                            LOAD, Health Indicators, Sessions, and optional RemoteFX charts query retained SQLite telemetry.
+                        </p>
+                    </div>
+                    <div class="feature card">
+                        <div class="icon">&#9881;&#65039;</div>
+                        <h3>Configure and Control in the UI</h3>
+                        <p>
+                            Manage alerts, performance, Event Spikes, notifications, Servers, and System settings in named
+                            tabs. Operator-safe EventSpike fields propagate to agents; <code>baseline_path</code> stays local-only.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="section-cta">
+                    <a href="guide.html#dashboard" class="btn btn-fill">Dashboard Guide</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works (reference material, below the dashboard) -->
+        <section class="section" id="how">
+            <div class="wrap">
+                <div class="section-label">Under the Hood</div>
+                <h2 class="section-title">How it detects changes in real time</h2>
+                <div class="section-desc">
+                    Four detection mechanisms feed a single service &mdash; no agents to install, no polling gaps,
+                    no missed changes.
+                </div>
+                <div class="flow-steps">
+                    <div class="flow-step card">
+                        <h3>Registry Watch</h3>
+                        <p>
+                            Fires the instant drain mode changes. No polling &mdash; the OS notifies the service
+                            directly.
+                        </p>
+                        <span class="tag">~0ms</span>
+                    </div>
+                    <div class="flow-step card">
+                        <h3>Event Log Audit</h3>
+                        <p>
+                            Security Event 4657 tells you who made the change. Attribution you can't get from
+                            registry monitoring alone.
+                        </p>
+                        <span class="tag">Who did it</span>
+                    </div>
+                    <div class="flow-step card">
+                        <h3>Performance Counters</h3>
+                        <p>
+                            CPU, memory, input delay, disk queue, TCP retransmits, and optional RemoteFX metrics.
+                            Configurable sustain windows filter transient spikes.
+                        </p>
+                        <span class="tag">CPU + Mem + Delay</span>
+                    </div>
+                    <div class="flow-step card">
+                        <h3>Notifications</h3>
+                        <p>
+                            Webhook, ntfy, and email with per-target triggers and repeat intervals.
+                            DPAPI-encrypted secrets at rest.
+                        </p>
+                        <span class="tag">3 channels</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Usage Guide -->
+        <section class="section section--bordered" id="usage">
+            <div class="wrap">
+                <div class="section-label">Usage Guide</div>
+                <h2 class="section-title">CLI, PowerShell, or both.</h2>
+                <div class="section-desc">
+                    Every interface returns the same data. Pick the one that fits your workflow.
+                </div>
+
+                <div class="usage-tabs">
+                    <button class="usage-tab active" onclick="showTab(0)">CLI</button>
+                    <button class="usage-tab" onclick="showTab(1)">PowerShell</button>
+                    <button class="usage-tab" onclick="showTab(2)">JSON</button>
+                    <button class="usage-tab" onclick="showTab(3)">History</button>
+                </div>
+
+                <div class="usage-panel active" id="tab0">
+                    <pre>
+<span class="c"># Check drain mode status (instant via service pipe)</span>
+<span class="b">PS&gt;</span> drainctl check
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="d">[INF]</span> source=service
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="d">[INF]</span> host=MDS-LDC1-RDS5
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="d">[INF]</span> drain_mode=<span class="g">ALLOW_ALL_CONNECTIONS</span> value=0
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="d">[INF]</span> state_since=2026-04-02T18:30:00-04:00 state_duration=1h38m56s
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="d">[INF]</span> grace_period=1h0m0s
+<span class="d">2026-04-02T20:08:56-04:00</span> <span class="g">[OK ]</span> status=<span class="g">Healthy</span> connections_allowed=<span class="g">true</span> exit=0
+
+<span class="c"># When drain mode is active beyond grace period:</span>
+<span class="d">2026-04-02T22:15:00-04:00</span> <span class="r">[ERR]</span> status=<span class="r">Alert</span> connections_allowed=<span class="r">false</span> exit=1
+<span class="c"># Exit code 1 triggers your RMM monitoring threshold</span>
+</pre>
+                </div>
+
+                <div class="usage-panel" id="tab1">
+                    <pre>
+<span class="c"># Rich status object</span>
+<span class="b">PS&gt;</span> Get-RDSHDrainMode
+
+<span class="w">Timestamp            :</span> <span class="d">4/2/2026 8:08:56 PM</span>
+<span class="w">Host                 :</span> <span class="d">MDS-LDC1-RDS5</span>
+<span class="w">DrainMode            :</span> <span class="g">ALLOW_ALL_CONNECTIONS</span>
+<span class="w">StateSince           :</span> <span class="d">4/2/2026 6:30:00 PM</span>
+<span class="w">StateDurationSeconds :</span> <span class="d">5936</span>
+<span class="w">Status               :</span> <span class="g">Healthy</span>
+<span class="w">ConnectionsAllowed   :</span> <span class="g">True</span>
+<span class="w">Message              :</span> <span class="d">All connections allowed.</span>
+<span class="w">ExitCode             :</span> <span class="d">0</span>
+
+<span class="c"># Boolean check for scripts and alerts</span>
+<span class="b">PS&gt;</span> <span class="w">if</span> (Test-RDSHDrainMode) { <span class="g">"OK"</span> } <span class="w">else</span> { <span class="r">"ALERT"</span> }
+<span class="g">OK</span>
+
+<span class="c"># One-liner for monitoring scripts</span>
+<span class="b">PS&gt;</span> (Get-RDSHDrainMode).Status
+<span class="g">Healthy</span>
+</pre>
+                </div>
+
+                <div class="usage-panel" id="tab2">
+                    <pre>
+<span class="c"># Machine-readable output for automation</span>
+<span class="b">PS&gt;</span> drainctl check --format json
+<span class="w">{</span>
+  <span class="b">"version"</span>: <span class="d">"26.119.10"</span>,
+  <span class="b">"host"</span>: <span class="d">"MDS-LDC1-RDS5"</span>,
+  <span class="b">"drain_mode"</span>: <span class="d">"ALLOW_ALL_CONNECTIONS"</span>,
+  <span class="b">"drain_mode_value"</span>: <span class="d">0</span>,
+  <span class="b">"state_since"</span>: <span class="d">"2026-04-02T18:30:00-04:00"</span>,
+  <span class="b">"state_duration_seconds"</span>: <span class="d">5936.42</span>,
+  <span class="b">"grace_period_seconds"</span>: <span class="d">3600</span>,
+  <span class="b">"status"</span>: <span class="g">"Healthy"</span>,
+  <span class="b">"connections_allowed"</span>: <span class="g">true</span>,
+  <span class="b">"sessions"</span>: <span class="w">{</span>
+    <span class="b">"active_sessions"</span>: <span class="d">12</span>,
+    <span class="b">"disconnected_sessions"</span>: <span class="d">3</span>,
+    <span class="b">"total_sessions"</span>: <span class="d">15</span>,
+    <span class="b">"max_sessions"</span>: <span class="d">25</span>,
+    <span class="b">"utilization_pct"</span>: <span class="d">60</span>
+  <span class="w">}</span>,
+  <span class="b">"message"</span>: <span class="d">"All connections allowed."</span>,
+  <span class="b">"exit_code"</span>: <span class="d">0</span>
+<span class="w">}</span>
+</pre>
+                </div>
+
+                <div class="usage-panel" id="tab3">
+                    <pre>
+<span class="c"># View recent state transitions with attribution</span>
+<span class="b">PS&gt;</span> Get-RDSHDrainHistory -ChangesOnly -Limit 5
+
+<span class="w">Timestamp              DrainMode                             Changed  ChangedBy         Exit</span>
+<span class="d">---------              ---------                             -------  ---------         ----</span>
+<span class="y">4/2/2026 10:14:04 PM   ALLOW_RECONNECTIONS_PREVENT_NEW..     YES      MDS\lissadmin     0</span>
+<span class="g">4/2/2026 10:13:32 PM   ALLOW_ALL_CONNECTIONS                 YES      MDS\lissadmin     0</span>
+<span class="y">4/2/2026 10:10:00 PM   ALLOW_RECONNECTIONS_PREVENT_NEW..     YES      MDS\lissadmin     0</span>
+<span class="g">4/2/2026  8:30:00 PM   ALLOW_ALL_CONNECTIONS                 YES      MDS\svcaccount    0</span>
+<span class="y">4/2/2026  6:15:00 PM   ALLOW_RECONNECTIONS_PREVENT_NEW..     YES      MDS\jdoe          0</span>
+
+<span class="c"># Filter in pipeline</span>
+<span class="b">PS&gt;</span> Get-RDSHDrainHistory | Where-Object Changed | Select Timestamp, ChangedBy
+</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Install -->
+        <section class="section section--shaded" id="install">
+            <div class="wrap wrap--wide">
+                <div class="section-label">Installation Options</div>
+                <h2 class="section-title">Install for the role each machine has.</h2>
+                <div class="section-desc">
+                    Use a monitoring agent on session hosts, dashboard-only on the central dashboard host, or install the
+                    PowerShell module for scripts and checks. <a href="guide.html">Full guide &rarr;</a>
+                </div>
+                <div class="install-cards">
+                    <div class="install-card install-card--featured card">
+                        <div class="install-kicker">
+                            <span>Interactive install</span>
+                            <span class="install-badge">Recommended</span>
+                        </div>
+                        <h3>MSI Installer</h3>
+                        <p>
+                            The interactive wizard lets you select the machine's role. Choose dashboard-only for the
+                            central dashboard, or the normal agent role for a session host that monitors and reports locally.
+                        </p>
+                        <ul>
+                            <li>Install mode wizard</li>
+                            <li>Dashboard-only or local monitoring role</li>
+                            <li>Installs service + CLI + PS module</li>
+                            <li>Also supports silent deploy</li>
+                        </ul>
+                        <div class="install-cta">
+                            <a
+                                href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases/latest"
+                                class="btn btn-fill btn--block"
+                                >Download stable release &rarr;</a
+                            >
+                        </div>
+                    </div>
+                    <div class="install-card card">
+                        <div class="install-kicker"><span>Fleet deploy</span></div>
+                        <h3>Silent MSI</h3>
+                        <p>
+                            Deploy the same signed MSI through RMM, SCCM, Intune, or GPO. <code>INSTALL_MODE=dashboard</code>
+                            enables the dashboard role; add <code>DASHBOARD_ONLY=1</code> when the coordinator must not
+                            monitor or report itself.
+                        </p>
+                        <code class="mono">msiexec /i LISSTech.DrainCtl.msi /qn INSTALL_MODE=dashboard DASHBOARD_ONLY=1</code>
+                        <div class="install-cta">
+                            <a
+                                href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases/latest"
+                                class="btn btn-fill btn--block"
+                                >Download stable release &rarr;</a
+                            >
+                        </div>
+                    </div>
+                    <div class="install-card card">
+                        <div class="install-kicker"><span>Module only</span></div>
+                        <h3>PowerShell Gallery</h3>
+                        <p>
+                            Just the cmdlets &mdash; no service, no CLI. Good for quick checks and scripts. The stable
+                            module installs directly from PowerShell Gallery.
+                        </p>
+                        <code class="mono">Install-Module LISSTech.DrainCtl</code>
+                        <ul>
+                            <li>12 cmdlets</li>
+                            <li>PS 5.1 + PS 7+</li>
+                            <li>No admin required</li>
+                            <li>
+                                <a href="https://www.powershellgallery.com/packages/LISSTech.DrainCtl"
+                                    >View on PSGallery</a
+                                >
+                            </li>
+                        </ul>
+                        <div class="install-cta">
+                            <a
+                                href="https://www.powershellgallery.com/packages/LISSTech.DrainCtl"
+                                class="btn btn-psgallery btn--block"
+                                >View on PSGallery</a
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social proof -->
+        <section class="section" style="text-align:center;padding:40px 0">
+            <div class="wrap">
+                <blockquote style="font-family:'Fraunces',serif;font-size:1.2rem;font-style:italic;color:var(--fg);max-width:640px;margin:0 auto;line-height:1.6">
+                    &ldquo;We monitor 14 session hosts across 3 client sites. Before DrainCtl, we'd find out
+                    someone drained a server when users started calling. Now we know before they do.&rdquo;
+                </blockquote>
+            </div>
+        </section>
+
+        <!-- Built by LISS Technologies -->
+        <section class="liss-section" id="liss">
+            <div class="wrap">
+                <div class="section-label">About</div>
+                <div class="liss-inner">
+                    <div>
+                        <div class="liss-tagline">Built by people who manage RDSH farms every day.</div>
+                        <div class="liss-body">
+                            <p>LISS Technologies is a NYC-based managed services provider &mdash; in business since 1984. We manage Windows infrastructure, RDSH farms, and enterprise environments for our clients.</p>
+                            <p>DrainCtl exists because we needed it. No tool on the market gave us instant drain detection with proper attribution, a farm-wide dashboard, and alerts that understood RDSH semantics &mdash; so we built one. It's been running in production at client sites since before this page existed.</p>
+                            <p>We open-source the tools we'd want to use ourselves. If your team manages session hosts, you're the kind of shop we work with.</p>
+                        </div>
+                        <div class="liss-cta">
+                            <a href="https://lisstech.com" class="btn btn-liss">Visit lisstech.com &rarr;</a>
+                        </div>
+                    </div>
+                    <div class="liss-facts">
+                        <div class="liss-fact">
+                            <div class="liss-fact-label">Track record</div>
+                            <p>NYC-based MSP since 1984. Four decades of enterprise Windows infrastructure management.</p>
+                        </div>
+                        <div class="liss-fact">
+                            <div class="liss-fact-label">Dogfooded first</div>
+                            <p>Every tool we release is running in production at a client site before it ships publicly. DrainCtl monitors live RDSH farms daily.</p>
+                        </div>
+                        <div class="liss-fact">
+                            <div class="liss-fact-label">Open source, no strings</div>
+                            <p>Apache 2.0. Fork it, deploy it, modify it. We release tools we'd want to exist &mdash; not lead-generation demos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="wrap">
+                <div class="footer-links">
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl">GitHub</a>
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl/releases">Releases</a>
+                    <a href="guide.html">Guide</a>
+                    <a href="https://github.com/LISSConsulting/LISSTech.DrainCtl/blob/main/LICENSE">Apache 2.0</a>
+                    <a href="https://lisstech.com">lisstech.com</a>
+                </div>
+                <p>DrainCtl &mdash; a <a href="https://lisstech.com">LISS Technologies</a> open source project &mdash; LISS Consulting, Corp. d/b/a LISS Technologies</p>
+                <p style="font-size:0.6rem;opacity:0.35;margin-top:4px"><a href="https://www.flaticon.com/free-icons/pipe" title="pipe icons" style="color:inherit">Pipe icons created by Smashicons - Flaticon</a></p>
+            </div>
+        </footer>
+
+        <script>
+            (function () {
+                var toggle = document.getElementById("nav-toggle");
+                var links = document.getElementById("nav-links");
+                toggle.addEventListener("click", function () {
+                    var isOpen = links.classList.toggle("open");
+                    toggle.setAttribute("aria-expanded", isOpen);
+                    toggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+                    toggle.textContent = isOpen ? "\u00d7" : "\u2261";
+                });
+                links.querySelectorAll("a").forEach(function (a) {
+                    a.addEventListener("click", function () {
+                        links.classList.remove("open");
+                        toggle.setAttribute("aria-expanded", "false");
+                        toggle.setAttribute("aria-label", "Open navigation menu");
+                        toggle.textContent = "\u2261";
+                    });
+                });
+            })();
+
+            function showTab(i) {
+                document.querySelectorAll(".usage-tab").forEach((t, j) => t.classList.toggle("active", j === i));
+                document.querySelectorAll(".usage-panel").forEach((p, j) => p.classList.toggle("active", j === i));
+            }
+            function showDashTab(i) {
+                document.querySelectorAll(".dash-tab").forEach((t, j) => t.classList.toggle("active", j === i));
+                document.querySelectorAll(".dash-panel").forEach((p, j) => p.classList.toggle("active", j === i));
+            }
+            function copyPS() {
+                var t = document.getElementById("ps-install").textContent;
+                var b = document.getElementById("ps-copy-btn");
+                var copyIcon =
+                    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+                var checkIcon =
+                    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                navigator.clipboard.writeText(t).then(function () {
+                    b.innerHTML = checkIcon;
+                    b.classList.add("copied");
+                    setTimeout(function () {
+                        b.innerHTML = copyIcon;
+                        b.classList.remove("copied");
+                    }, 1500);
+                });
+            }
+        </script>
+        <script>lucide.createIcons();</script>
+    </body>
+</html>
